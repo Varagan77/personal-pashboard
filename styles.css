@@ -1,48 +1,142 @@
-
 :root {
-  --one-color: #fb7e14; 
-  --two-color: #151515; 
-  --third-color: #292929;
-  --fourth-color: #ffffff;
-  --background-dark: #3e4637;
-  --background-light: #3e4637;
-
+    --one-color: #fb7e14;
+    --two-color: #151515;
+    --third-color: #292929;
+    --fourth-color: #ffffff;
+    --background-dark: #3e4637;
 }
 
+/* Base */
 
-.handjet-font {
-  font-family: "Handjet", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 100;
-  font-style: normal;
-  font-variation-settings:
-    "ELGR" 1,
-    "ELSH" 2;
-}
-
-
-
-
-
-body{
-
+body {
+    margin: 0;
     background-color: var(--background-dark);
-    color: #ffffff;
-     font-family: "Handjet", sans-serif;
-  font-weight: 400;
-  font-style: normal;
-
-
-}
-
-img{
-
-    width: auto;
-    height: auto;
+    color: var(--fourth-color);
+    font-family: "Handjet", sans-serif;
+    font-weight: 400;
 }
 
 h1 {
-
     font-size: 40px;
-    text-align: left;
+    margin: 0;
+}
+
+h2 {
+    margin: 0 0 10px 0;
+    font-size: 26px;
+    color: var(--one-color);
+}
+
+/* Header */
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+}
+
+.logo {
+    height: 60px;
+}
+
+#clock {
+    margin-left: auto;
+    font-size: 32px;
+}
+
+/* Grid */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+/* Modules */
+
+.module {
+    background-color: var(--third-color);
+    border: 1px solid var(--one-color);
+    border-radius: 12px;
+    padding: 15px;
+    min-height: 150px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.module:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 15px rgba(251, 126, 20, 0.4);
+}
+
+/* Links */
+
+.links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.links li {
+    margin: 6px 0;
+}
+
+.links a {
+    color: var(--fourth-color);
+    text-decoration: none;
+    font-size: 16px;
+    transition: color 0.2s ease;
+}
+
+.links a:hover {
+    color: var(--one-color);
+}
+
+/* Weather */
+
+#weatherContent {
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+.weather-temp {
+    font-size: 32px;
+    color: var(--one-color);
+}
+
+.weather-desc {
+    opacity: 0.9;
+}
+
+/* To-Do */
+
+#todoInput {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 16px;
+    background: var(--two-color);
+    border: 1px solid var(--one-color);
+    border-radius: 6px;
+    color: var(--fourth-color);
+    font-family: inherit;
+    margin-bottom: 10px;
+}
+
+#todoList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#todoList li {
+    padding: 4px 0;
+    font-size: 16px;
+    cursor: pointer;
+    opacity: 0.9;
+}
+
+#todoList li:hover {
+    opacity: 1;
+    text-decoration: line-through;
 }
