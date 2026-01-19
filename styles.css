@@ -1,0 +1,48 @@
+
+:root {
+  --one-color: #fb7e14; 
+  --two-color: #151515; 
+  --third-color: #292929;
+  --fourth-color: #ffffff;
+  --background-dark: #3e4637;
+  --background-light: #3e4637;
+
+}
+
+
+.handjet-font {
+  font-family: "Handjet", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 100;
+  font-style: normal;
+  font-variation-settings:
+    "ELGR" 1,
+    "ELSH" 2;
+}
+
+
+
+
+
+body{
+
+    background-color: var(--background-dark);
+    color: #ffffff;
+     font-family: "Handjet", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+
+
+}
+
+img{
+
+    width: auto;
+    height: auto;
+}
+
+h1 {
+
+    font-size: 40px;
+    text-align: left;
+}
