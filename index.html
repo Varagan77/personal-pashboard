@@ -11,6 +11,51 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELSH@100..900,2&display=swap" rel="stylesheet">
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.20/index.global.min.js'></script>
+    <script>
+document.addEventListener('DOMContentLoaded', function () {
+    const calendarEl = document.getElementById('calendar');
+
+    // Load saved reminders
+    const savedEvents = JSON.parse(localStorage.getItem('reminders')) || [];
+
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        height: 'auto',
+        selectable: true,
+        events: savedEvents,
+
+        dateClick(info) {
+            const title = prompt('Reminder:');
+            if (!title) return;
+
+            const event = {
+                id: Date.now(),
+                title,
+                start: info.dateStr,
+                allDay: true
+            };
+
+            calendar.addEvent(event);
+            savedEvents.push(event);
+            localStorage.setItem('reminders', JSON.stringify(savedEvents));
+        },
+
+        eventClick(info) {
+            if (confirm(`Delete reminder "${info.event.title}"?`)) {
+                info.event.remove();
+                const updated = savedEvents.filter(
+                    e => e.id != info.event.id
+                );
+                localStorage.setItem('reminders', JSON.stringify(updated));
+            }
+        }
+    });
+
+    calendar.render();
+});
+</script>
+
 </head>
 
 <body>
@@ -60,10 +105,12 @@
             </ul>
         </section>
 
-      
-    </main>
-    <iframe src="https://calendar.google.com/calendar/embed?height=300&wkst=1&ctz=Africa%2FJohannesburg&showTz=0&showTitle=0&src=am9oYW5uZXN3aWxsZW1rb3R6ZUBnbWFpbC5jb20&src=NzI3MjliMjI3OTExYWJlNDBhNGUyODk2MzA2OWI1OTljZmJjM2FiNjBhMzY1OWY0OWNhZDhkYjg1NjAyMjdmYUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=ZW4uc2EjaG9saWRheUBncm91cC52LmNhbGVuZGFyLmdvb2dsZS5jb20&color=%23039be5&color=%239e69af&color=%230b8043" 
-    style="border-width:0" width="500" height="300" frameborder="0" scrolling="no"></iframe>
+    <section class="module calendar-module">
+        <div id="calendar"></div>
+    </section>
+
+</main>
+
 
     <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
     <script src="script.js"></script>

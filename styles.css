@@ -50,10 +50,13 @@ h2 {
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 300px));
     gap: 20px;
-    padding: 20px;
+    padding: 10px;
+    justify-content: center; /* centers items if they don’t fill the row */
 }
+
+
 
 /* Modules */
 
@@ -110,34 +113,33 @@ h2 {
     opacity: 0.9;
 }
 
-/* To-Do */
 
-#todoInput {
-    width: 100%;
-    padding: 6px 8px;
-    font-size: 16px;
-    background: var(--two-color);
-    border: 1px solid var(--one-color);
-    border-radius: 6px;
+
+.calendar-module {
+    grid-column: span 2;
+}
+
+#calendar {
+    margin-top: 10px;
+    background: var(--background-light);
+    border-radius: 10px;
+    padding: 10px;
+    border-color: var(--one-color);
+    background-color: transparent !important; 
+
+}
+
+/* FullCalendar theme tweaks */
+.fc {
     color: var(--fourth-color);
-    font-family: inherit;
-    margin-bottom: 10px;
 }
 
-#todoList {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+.fc-daygrid-day-number {
+    color: var(--fourth-color);
 }
 
-#todoList li {
-    padding: 4px 0;
-    font-size: 16px;
-    cursor: pointer;
-    opacity: 0.9;
-}
-
-#todoList li:hover {
-    opacity: 1;
-    text-decoration: line-through;
+.fc-event {
+    background-color: var(--one-color);
+    border: none;
+    font-size: 14px;
 }
