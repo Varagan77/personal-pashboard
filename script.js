@@ -1,4 +1,4 @@
-/* ===== Animated Header Text ===== */
+/* ===== Header===== */
 
 document.querySelectorAll('.codedText').forEach(text => {
     const original = text.innerHTML.split('');
@@ -40,7 +40,7 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
-/* ===== Weather Widget ===== */
+/* ===== Weather ===== */
 
 async function loadWeather() {
     const box = document.getElementById("weatherContent");
@@ -63,30 +63,6 @@ async function loadWeather() {
 loadWeather();
 setInterval(loadWeather, 1800000);
 
-/* ===== Persistent To-Do ===== */
-
-const input = document.getElementById("todoInput");
-const list = document.getElementById("todoList");
-
-let todos = JSON.parse(localStorage.getItem("todos")) || [];
-
-function saveTodos() {
-    localStorage.setItem("todos", JSON.stringify(todos));
-}
-
-function renderTodos() {
-    list.innerHTML = "";
-    todos.forEach((task, index) => {
-        const li = document.createElement("li");
-        li.textContent = task;
-        li.onclick = () => {
-            todos.splice(index, 1);
-            saveTodos();
-            renderTodos();
-        };
-        list.appendChild(li);
-    });
-}
 
 input.addEventListener("keydown", e => {
     if (e.key === "Enter" && input.value.trim()) {

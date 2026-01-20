@@ -5,9 +5,14 @@
     --fourth-color: #ffffff;
     --background-dark: #3e4637;
     --background-light: #515c48;
+     --fc-small-font-size: .85em;
+  --fc-page-bg-color: var(--background-dark);
+  --fc-border-color: var(--one-color);
+  --fc-button-border-color:var(--one-color);
+  --fc-button-text-color:var(--fourth-color);
+
 }
 
-/* Base */
 
 body {
     margin: 0;
@@ -15,20 +20,30 @@ body {
     color: var(--fourth-color);
     font-family: "Handjet", sans-serif;
     font-weight: 400;
+
+ background-image: url("https://w.wallhaven.cc/full/47/wallhaven-478e2v.jpg") !important; 
+  background-size: cover;        
+  background-repeat: no-repeat;
+  background-attachment: fixed;  
+
+  
+
 }
 
 h1 {
-    font-size: 40px;
+    font-size: 30px;
     margin: 0;
+
 }
 
 h2 {
     margin: 0 0 10px 0;
     font-size: 26px;
     color: var(--one-color);
+
 }
 
-/* Header */
+
 
 .header {
     display: flex;
@@ -39,6 +54,7 @@ h2 {
 
 .logo {
     height: 60px;
+
 }
 
 #clock {
@@ -46,19 +62,19 @@ h2 {
     font-size: 32px;
 }
 
-/* Grid */
+
 
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 300px));
     gap: 20px;
     padding: 10px;
-    justify-content: center; /* centers items if they don’t fill the row */
+    justify-content: center; 
 }
 
 
 
-/* Modules */
+
 
 .module {
     background-color: var(--background-light);
@@ -67,14 +83,15 @@ h2 {
     padding: 15px;
     min-height: 150px;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    opacity: 0.5;
 }
 
 .module:hover {
     transform: translateY(-4px);
     box-shadow: 0 0 15px rgba(251, 126, 20, 0.4);
+    opacity: 0.9;
 }
 
-/* Links */
 
 .links {
     list-style: none;
@@ -97,7 +114,6 @@ h2 {
     color: var(--one-color);
 }
 
-/* Weather */
 
 #weatherContent {
     font-size: 18px;
@@ -115,31 +131,37 @@ h2 {
 
 
 
+
 .calendar-module {
     grid-column: span 2;
 }
 
 #calendar {
     margin-top: 10px;
-    background: var(--background-light);
     border-radius: 10px;
     padding: 10px;
-    border-color: var(--one-color);
-    background-color: transparent !important; 
-
 }
 
-/* FullCalendar theme tweaks */
-.fc {
-    color: var(--fourth-color);
+.fc .fc-event {
+  background-color: var(--background-light);
+  border-color: var(--one-color);
+  color: #ffffff;
 }
 
-.fc-daygrid-day-number {
-    color: var(--fourth-color);
+.fc .fc-button {
+  background-color: var(--background-dark);
+  border: none;
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 500;
 }
 
-.fc-event {
-    background-color: var(--one-color);
-    border: none;
-    font-size: 14px;
+.fc .fc-button:hover {
+  background-color: var(--background-dark);
 }
+
+.fc .fc-button:focus {
+  box-shadow: none;
+}
+
