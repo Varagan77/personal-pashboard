@@ -1,131 +1,875 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Dashboard</title>
-    <meta name="description" content="Personal">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Handjet:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.20/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
 
-    <link rel="icon" type="image/png" href="logo.png">
-    <link rel="stylesheet" href="styles.css">
+<style>
+:root {
+  --orange: #fb7e14;
+  --bg-dark: #3e4637;
+  --bg-mid: #515c48;
+  --tile-bg: rgba(30, 34, 28, 0.78);
+  --tile-border: rgba(251,126,20,0.28);
+  --tile-border-hover: rgba(251,126,20,0.7);
+  --white: #ffffff;
+  --muted: rgba(255,255,255,0.45);
+  --font: "Handjet", monospace;
+  --tile-opacity: 0.9;
+  --fc-page-bg-color: transparent;
+  --fc-border-color: rgba(251,126,20,0.2);
+  --fc-button-border-color: var(--orange);
+  --fc-button-text-color: var(--white);
+}
 
+*, *::before, *::after { box-sizing: border-box; }
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELSH@100..900,2&display=swap" rel="stylesheet">
+body {
+  font-family: var(--font);
+  font-weight: 400;
+  color: var(--white);
+  background: var(--bg-dark) url("https://w.wallhaven.cc/full/47/wallhaven-478e2v.jpg") center/cover fixed;
+  min-height: 100vh;
+}
 
-   
-    <link 
-        rel="stylesheet" 
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-    />
+/* ─── CONFIG BAR ─── */
+#config-bar {
+  background: rgba(10,12,9,0.92);
+  border-bottom: 1px solid rgba(251,126,20,0.18);
+  backdrop-filter: blur(8px);
+}
+#config-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 20px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  user-select: none;
+  transition: color 0.2s;
+}
+#config-toggle:hover { color: var(--orange); }
+#config-toggle i { font-size: 13px; }
+#config-panel {
+  display: none;
+  padding: 18px 24px;
+  gap: 20px;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(251,126,20,0.1);
+}
+#config-panel.open { display: flex; }
+.cfg-group { display: flex; flex-direction: column; gap: 5px; min-width: 190px; }
+.cfg-label { font-size: 10px; color: var(--orange); text-transform: uppercase; letter-spacing: 1.5px; }
+.cfg-group input, .cfg-group input[type=range] {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(251,126,20,0.25);
+  color: var(--white);
+  padding: 5px 10px;
+  font-family: var(--font);
+  font-size: 14px;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.cfg-group input:focus { border-color: var(--orange); }
+.cfg-group input[type=range] { padding: 8px 4px; accent-color: var(--orange); cursor: pointer; }
+.cfg-apply {
+  align-self: flex-end;
+  background: var(--orange);
+  color: #111;
+  border: none;
+  padding: 7px 18px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 16px;
+  letter-spacing: 0.5px;
+  transition: opacity 0.2s;
+}
+.cfg-apply:hover { opacity: 0.85; }
+.vis-toggles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+.vis-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.vis-toggle:hover { color: var(--white); }
+.vis-toggle input { accent-color: var(--orange); cursor: pointer; }
 
- 
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.20/index.global.min.js"></script>
+/* ─── HEADER ─── */
+.dash-header {
+  text-align: center;
+  padding: 28px 20px 18px;
+  background: rgba(10,12,9,0.45);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(251,126,20,0.1);
+}
+#clock {
+  font-size: 64px;
+  font-weight: 300;
+  letter-spacing: 6px;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+#clock span { color: var(--orange); }
+#weatherContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 15px;
+  color: var(--muted);
+  min-height: 28px;
+}
+.w-temp { font-size: 22px; color: var(--white); font-weight: 600; }
+.w-sep { color: rgba(251,126,20,0.3); }
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const calendarEl = document.getElementById('calendar');
+/* ─── TILE GRID ─── */
+#tile-grid {
+  padding: 20px;
+}
 
-            const savedEvents = JSON.parse(localStorage.getItem('reminders')) || [];
+/* ─── TILES ─── */
+.tile {
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  border-radius: 14px;
+  padding: 18px;
+  height: 100%;
+  opacity: var(--tile-opacity);
+  cursor: grab;
+  transition: border-color 0.2s, opacity 0.2s, transform 0.2s;
+  position: relative;
+  backdrop-filter: blur(10px);
+}
+.tile:hover {
+  border-color: var(--tile-border-hover);
+  opacity: 1;
+  transform: translateY(-2px);
+}
+.tile.dragging { opacity: 0.3; cursor: grabbing; }
+.tile.drag-over { border-color: var(--white); }
 
-            const calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth',
-                height: 'auto',
-                selectable: true,
-                events: savedEvents,
+.tile-handle {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  color: rgba(251,126,20,0.22);
+  font-size: 11px;
+  cursor: grab;
+  transition: color 0.2s;
+}
+.tile:hover .tile-handle { color: rgba(251,126,20,0.5); }
 
-                dateClick(info) {
-                    const title = prompt('Reminder:');
-                    if (!title) return;
+.tile-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: block;
+}
 
-                    const event = {
-                        id: Date.now(),
-                        title,
-                        start: info.dateStr,
-                        allDay: true
-                    };
+/* ─── LINKS ─── */
+.links { list-style: none; padding: 0; margin: 0; }
+.links li { display: flex; align-items: center; gap: 9px; padding: 4px 0; }
+.links li i { color: var(--orange); width: 15px; text-align: center; font-size: 13px; flex-shrink: 0; }
+.links a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  font-size: 17px;
+  transition: color 0.15s;
+}
+.links a:hover { color: var(--orange); }
+.links .divider {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  margin: 6px 0;
+}
 
-                    calendar.addEvent(event);
-                    savedEvents.push(event);
-                    localStorage.setItem('reminders', JSON.stringify(savedEvents));
-                },
+/* ─── EMAIL ─── */
+.email-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(251,126,20,0.15);
+  border-radius: 8px;
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  font-size: 16px;
+  margin-bottom: 8px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.email-link:hover { background: rgba(251,126,20,0.08); border-color: rgba(251,126,20,0.4); color: var(--white); }
+.email-link i { color: var(--orange); width: 16px; text-align: center; }
+.compose-area { margin-top: 10px; }
+.compose-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; display: block; }
+.compose-input {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(251,126,20,0.18);
+  color: var(--white);
+  padding: 6px 10px;
+  font-family: var(--font);
+  font-size: 14px;
+  border-radius: 6px;
+  margin-bottom: 7px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.compose-input:focus { border-color: var(--orange); }
+textarea.compose-input { height: 56px; resize: none; }
+.compose-send {
+  width: 100%;
+  background: rgba(251,126,20,0.12);
+  border: 1px solid rgba(251,126,20,0.35);
+  color: var(--orange);
+  padding: 7px;
+  font-family: var(--font);
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.compose-send:hover { background: rgba(251,126,20,0.22); }
 
-                eventClick(info) {
-                    if (confirm(`Delete reminder "${info.event.title}"?`)) {
-                        info.event.remove();
-                        const updated = savedEvents.filter(
-                            e => e.id != info.event.id
-                        );
-                        localStorage.setItem('reminders', JSON.stringify(updated));
-                    }
-                }
-            });
+/* ─── TODO ─── */
+.todo-row { display: flex; gap: 7px; margin-bottom: 10px; }
+.todo-input {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(251,126,20,0.18);
+  color: var(--white);
+  padding: 6px 10px;
+  font-family: var(--font);
+  font-size: 16px;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.todo-input:focus { border-color: var(--orange); }
+.todo-add-btn {
+  background: var(--orange);
+  color: #111;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.todo-list { list-style: none; padding: 0; margin: 0; max-height: 220px; overflow-y: auto; }
+.todo-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 15px;
+}
+.todo-list li.done span { text-decoration: line-through; opacity: 0.35; }
+.todo-list li input[type=checkbox] { accent-color: var(--orange); cursor: pointer; flex-shrink: 0; }
+.todo-list li span { flex: 1; }
+.todo-del { color: rgba(255,255,255,0.18); cursor: pointer; font-size: 11px; padding: 0 2px; transition: color 0.15s; }
+.todo-del:hover { color: #e55; }
 
-            calendar.render();
-        });
-    </script>
+/* ─── CALENDAR ─── */
+.cal-header { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.cal-snap-btn {
+  background: transparent;
+  border: 1px solid rgba(251,126,20,0.3);
+  color: var(--muted);
+  padding: 3px 10px;
+  font-family: var(--font);
+  font-size: 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: all 0.15s;
+}
+.cal-snap-btn:hover { border-color: var(--orange); color: var(--orange); }
+.fc .fc-button { font-family: var(--font); font-size: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(251,126,20,0.25); color: var(--white); padding: 3px 8px; }
+.fc .fc-button:hover, .fc .fc-button:focus { background: rgba(251,126,20,0.12); box-shadow: none !important; }
+.fc .fc-button-primary:not(:disabled).fc-button-active { background: var(--orange); border-color: var(--orange); color: #111; }
+.fc .fc-toolbar-title { color: var(--white); font-size: 14px; font-family: var(--font); }
+.fc .fc-daygrid-day-number { color: rgba(255,255,255,0.7); font-size: 11px; }
+.fc .fc-col-header-cell-cushion { color: var(--orange); font-size: 11px; }
+.fc .fc-day-today { background: rgba(251,126,20,0.06) !important; }
+.fc .fc-event { background: var(--orange); border: none; color: #111; font-size: 10px; font-weight: 600; }
+.fc .fc-scrollgrid, .fc .fc-scrollgrid td, .fc .fc-scrollgrid th { border-color: rgba(251,126,20,0.1) !important; }
+
+/* ─── GITHUB ─── */
+.gh-profile { display: none; align-items: center; gap: 10px; margin-bottom: 12px; }
+.gh-avatar { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(251,126,20,0.5); }
+.gh-name { font-size: 15px; font-weight: 600; color: var(--white); }
+.gh-meta { font-size: 11px; color: var(--muted); }
+.gh-refresh-btn {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid rgba(251,126,20,0.25);
+  color: var(--muted);
+  padding: 2px 8px;
+  font-family: var(--font);
+  font-size: 11px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.gh-refresh-btn:hover { border-color: var(--orange); color: var(--orange); }
+.gh-events { max-height: 260px; overflow-y: auto; }
+.gh-event { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.gh-event i { color: var(--orange); font-size: 12px; margin-top: 3px; flex-shrink: 0; width: 14px; }
+.gh-event-body { flex: 1; }
+.gh-event-desc { font-size: 13px; color: rgba(255,255,255,0.85); line-height: 1.3; }
+.gh-event-repo a { font-size: 11px; color: rgba(251,126,20,0.7); text-decoration: none; }
+.gh-event-repo a:hover { color: var(--orange); }
+.gh-event-time { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.gh-empty { font-size: 13px; color: var(--muted); padding: 8px 0; }
+
+/* ─── SPOTIFY ─── */
+.spot-modes { display: flex; gap: 5px; margin-bottom: 9px; flex-wrap: wrap; }
+.spot-mode {
+  background: transparent;
+  border: 1px solid rgba(251,126,20,0.2);
+  color: var(--muted);
+  padding: 3px 9px;
+  font-family: var(--font);
+  font-size: 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.spot-mode.active, .spot-mode:hover { border-color: var(--orange); color: var(--orange); }
+.spot-load-row { display: flex; gap: 6px; margin-bottom: 10px; }
+.spot-uri {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(251,126,20,0.18);
+  color: var(--white);
+  padding: 5px 9px;
+  font-family: var(--font);
+  font-size: 13px;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.spot-uri:focus { border-color: var(--orange); }
+.spot-uri::placeholder { color: rgba(255,255,255,0.2); }
+.spot-go {
+  background: var(--orange);
+  color: #111;
+  border: none;
+  padding: 5px 12px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#spotify-frame { border-radius: 10px; border: none; width: 100%; }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(251,126,20,0.35); border-radius: 2px; }
+</style>
 </head>
-
 <body>
 
-<header class="header">
-    <img src="logo.png" alt="logo" class="logo">
-    <h1 class="codedText">Welcome, proceed to navigate</h1>
-    <div id="clock"></div>
-    <div id="weatherContent">Loading weather...</div>
+<!-- CONFIG BAR -->
+<div id="config-bar">
+  <div id="config-toggle" onclick="toggleConfig()">
+    <i class="fa-solid fa-sliders"></i>
+    <span>Config</span>
+    <i class="fa-solid fa-chevron-down" id="cfg-arrow" style="font-size:10px; margin-left:2px; transition:transform 0.2s;"></i>
+  </div>
+  <div id="config-panel">
+    <div class="cfg-group">
+      <span class="cfg-label">Your Name</span>
+      <input type="text" id="cfg-name" placeholder="Navigator">
+    </div>
+    <div class="cfg-group">
+      <span class="cfg-label">GitHub Username</span>
+      <input type="text" id="cfg-github" placeholder="Varagan77">
+    </div>
+    <div class="cfg-group" style="min-width:280px;">
+      <span class="cfg-label">Wallpaper URL</span>
+      <input type="text" id="cfg-wallpaper" placeholder="https://...">
+    </div>
+    <div class="cfg-group" style="min-width:140px;">
+      <span class="cfg-label">Tile Opacity</span>
+      <input type="range" id="cfg-opacity" min="0.4" max="1" step="0.05" value="0.9">
+    </div>
+    <div class="cfg-group">
+      <span class="cfg-label">Visible Tiles</span>
+      <div class="vis-toggles" id="vis-toggles"></div>
+    </div>
+    <button class="cfg-apply" onclick="applyConfig()">Apply</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="dash-header">
+  <div id="clock">00<span>:</span>00<span>:</span>00</div>
+  <div id="weatherContent"><span style="color:var(--muted);font-size:13px;">loading weather...</span></div>
 </header>
 
-<main class="grid">
+<!-- GRID -->
+<div id="tile-grid">
+  <div class="row g-3">
 
-    <section class="module">
-        <h2>DEVELOPMENT</h2>
+    <!-- DEV LINKS -->
+    <div class="col-lg-3 col-md-4 col-sm-6" id="col-dev">
+      <div class="tile" id="tile-dev" draggable="true" data-tile="dev">
+        <span class="tile-handle"><i class="fa-solid fa-grip-dots-vertical"></i></span>
+        <span class="tile-title">Development</span>
         <ul class="links">
-            <li><i class="fa-brands fa-github"></i> <a href="https://github.com/Varagan77">GitHub</a></li>
-            <li><i class="fa-brands fa-stack-overflow"></i> <a href="https://stackoverflow.com">Stack Overflow</a></li>
-            <li><i class="fa-brands fa-codepen"></i> <a href="https://codepen.io">CodePen</a></li>
-            <li><i class="fa-solid fa-gamepad"></i> <a href="https://itch.io">Itch.io</a></li>
-            <li><i class="fa-solid fa-cube"></i> <a href="https://www.printables.com">Printables</a></li>
-            <li><i class="fa-solid fa-cubes"></i> <a href="https://www.thingiverse.com">Thingiverse</a></li>
-            <li><i class="fa-solid fa-shapes"></i> <a href="https://cults3d.com">Cults3D</a></li>
-            <li><i class="fa-solid fa-pen-ruler"></i> <a href="https://www.tinkercad.com/dashboard">Tinkercad</a></li>
+          <li><i class="fa-brands fa-github"></i><a href="https://github.com/Varagan77" target="_blank">GitHub</a></li>
+          <li><i class="fa-brands fa-stack-overflow"></i><a href="https://stackoverflow.com" target="_blank">Stack Overflow</a></li>
+          <li><i class="fa-brands fa-codepen"></i><a href="https://codepen.io" target="_blank">CodePen</a></li>
+          <hr class="divider">
+          <li><i class="fa-solid fa-gamepad"></i><a href="https://itch.io" target="_blank">Itch.io</a></li>
+          <li><i class="fa-solid fa-cube"></i><a href="https://www.printables.com" target="_blank">Printables</a></li>
+          <li><i class="fa-solid fa-cubes"></i><a href="https://www.thingiverse.com" target="_blank">Thingiverse</a></li>
+          <li><i class="fa-solid fa-shapes"></i><a href="https://cults3d.com" target="_blank">Cults3D</a></li>
+          <li><i class="fa-solid fa-pen-ruler"></i><a href="https://www.tinkercad.com/dashboard" target="_blank">Tinkercad</a></li>
         </ul>
-    </section>
+      </div>
+    </div>
 
-    <section class="module">
-        <h2>MEDIA</h2>
+    <!-- MEDIA LINKS -->
+    <div class="col-lg-3 col-md-4 col-sm-6" id="col-media">
+      <div class="tile" id="tile-media" draggable="true" data-tile="media">
+        <span class="tile-handle"><i class="fa-solid fa-grip-dots-vertical"></i></span>
+        <span class="tile-title">Media</span>
         <ul class="links">
-            <li><i class="fa-brands fa-reddit"></i> <a href="https://www.reddit.com">Reddit</a></li>
-            <li><i class="fa-brands fa-youtube"></i> <a href="https://www.youtube.com">YouTube</a></li>
-            <li><i class="fa-brands fa-twitch"></i> <a href="https://www.twitch.tv">Twitch</a></li>
-            <li><i class="fa-solid fa-play"></i> <a href="https://www.crunchyroll.com">Crunchyroll</a></li>
-            <li><i class="fa-solid fa-film"></i> <a href="https://www.netflix.com/za/">Netflix</a></li>
-            <li><i class="fa-solid fa-spotify"></i> <a href="https://open.spotify.com">Spotify</a></li>
+          <li><i class="fa-brands fa-reddit"></i><a href="https://www.reddit.com" target="_blank">Reddit</a></li>
+          <li><i class="fa-brands fa-youtube"></i><a href="https://www.youtube.com" target="_blank">YouTube</a></li>
+          <li><i class="fa-brands fa-twitch"></i><a href="https://www.twitch.tv" target="_blank">Twitch</a></li>
+          <li><i class="fa-solid fa-play"></i><a href="https://www.crunchyroll.com" target="_blank">Crunchyroll</a></li>
+          <li><i class="fa-solid fa-film"></i><a href="https://www.netflix.com/za/" target="_blank">Netflix</a></li>
+          <li><i class="fa-brands fa-spotify"></i><a href="https://open.spotify.com" target="_blank">Spotify</a></li>
         </ul>
-    </section>
+      </div>
+    </div>
 
-    <section class="module">
-        <h2>PRODUCTIVITY</h2>
+    <!-- PRODUCTIVITY LINKS -->
+    <div class="col-lg-3 col-md-4 col-sm-6" id="col-prod">
+      <div class="tile" id="tile-prod" draggable="true" data-tile="prod">
+        <span class="tile-handle"><i class="fa-solid fa-grip-dots-vertical"></i></span>
+        <span class="tile-title">Productivity</span>
         <ul class="links">
-            <li><i class="fa-solid fa-envelope"></i> <a href="https://mail.google.com/mail/u/0/#inbox">Gmail</a></li>
-            <li><i class="fa-brands fa-microsoft"></i> <a href="https://outlook.live.com/mail/0/">Outlook</a></li>
-            <li><i class="fa-solid fa-school"></i> <a href="https://www.vossie.net">Vossie</a></li>
-            <li><i class="fa-solid fa-graduation-cap"></i> <a href="https://mylms.vossie.net/login/index.php">MyLMS</a></li>
-            <li><i class="fa-solid fa-calendar-days"></i> <a href="https://eduvos-campus.webuntis.com/timetable/my-student">Timetable</a></li>
-            <li><i class="fa-solid fa-google-drive"></i> <a href="https://drive.google.com/drive/u/0/home">Drive</a></li>
-            
+          <li><i class="fa-solid fa-envelope"></i><a href="https://mail.google.com/mail/u/0/#inbox" target="_blank">Gmail</a></li>
+          <li><i class="fa-brands fa-microsoft"></i><a href="https://outlook.live.com/mail/0/" target="_blank">Outlook</a></li>
+          <hr class="divider">
+          <li><i class="fa-solid fa-school"></i><a href="https://www.vossie.net" target="_blank">Vossie</a></li>
+          <li><i class="fa-solid fa-graduation-cap"></i><a href="https://mylms.vossie.net/login/index.php" target="_blank">MyLMS</a></li>
+          <li><i class="fa-solid fa-calendar-days"></i><a href="https://eduvos-campus.webuntis.com/timetable/my-student" target="_blank">Timetable</a></li>
+          <li><i class="fa-brands fa-google-drive"></i><a href="https://drive.google.com/drive/u/0/home" target="_blank">Drive</a></li>
         </ul>
-    </section>
+      </div>
+    </div>
 
-    <section class="module calendar-module">
+    <!-- TODO -->
+    <div class="col-lg-3 col-md-4 col-sm-6" id="col-todo">
+      <div class="tile" id="tile-todo" draggable="true" data-tile="todo">
+        <span class="tile-handle"><i class="fa-solid fa-grip-dots-vertical"></i></span>
+        <span class="tile-title">To-Do</span>
+        <div class="todo-row">
+          <input type="text" class="todo-input" id="todo-input" placeholder="Add a task..." maxlength="120">
+          <button class="todo-add-btn" onclick="addTodo()">+</button>
+        </div>
+        <ul class="todo-list" id="todo-list"></ul>
+      </div>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="col-lg-3 col-md-4 col-sm-6" id="col-email">
+      <div class="tile" id="tile-email" draggable="true" data-tile="email">
+        <span class="tile-handle"><i class="fa-solid fa-grip-dots-vertical"></i></span>
+        <span class="tile-title">Email</span>
+        <a class="email-link" href="https://mail.google.com/mail/u/0/#inbox" target="_blank">
+          <i class="fa-brands fa-google"></i> Gmail
+        </a>
+        <a class="email-link" href="https://outlook.live.com/mail/0/" target="_blank">
+          <i class="fa-brands fa-microsoft"></i> Outlook
+        </a>
+        <div class="compose-area">
+          <span class="compose-label">Quick compose</span>
+          <input type="text" class="compose-input" id="email-to" placeholder="To">
+          <input type="text" class="compose-input" id="email-sub" placeholder="Subject">
+          <textarea class="compose-input" id="email-body" placeholder="Message..."></textarea>
+          <button class="compose-send" onclick="composeEmail()"><i class="fa-solid fa-paper-plane"></i> Open in mail app</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPOTIFY -->
+    <div class="col-lg-3 col-md-4 col-sm-6 d-flex flex-column" id="col-spotify">
+      <div class="tile" id="tile-spotify" draggable="true" data-tile="spotify" style="display:flex;flex-direction:column;">
+        <span class="tile-handle"><i class="fa-solid fa-grip-dots-vertical"></i></span>
+        <span class="tile-title">Spotify</span>
+        <div class="spot-modes">
+          <button class="spot-mode active" onclick="setSpotMode('playlist',this)">Playlist</button>
+          <button class="spot-mode" onclick="setSpotMode('track',this)">Track</button>
+          <button class="spot-mode" onclick="setSpotMode('album',this)">Album</button>
+          <button class="spot-mode" onclick="setSpotMode('artist',this)">Artist</button>
+        </div>
+        <div class="spot-load-row">
+          <input type="text" class="spot-uri" id="spot-uri-input" placeholder="Paste link or URI...">
+          <button class="spot-go" onclick="loadSpotify()">Load</button>
+        </div>
+        <iframe id="spotify-frame"
+          src="https://open.spotify.com/embed/playlist/37i9dQZEVXbMDoHDwVN2tF"
+          style="flex:1;min-height:300px;"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy">
+        </iframe>
+      </div>
+    </div>
+
+    <!-- GITHUB -->
+    <div class="col-lg-6 col-md-8" id="col-github">
+      <div class="tile" id="tile-github" draggable="true" data-tile="github">
+        <span class="tile-handle"><i class="fa-solid fa-grip-dots-vertical"></i></span>
+        <div style="display:flex;align-items:center;margin-bottom:12px;">
+          <span class="tile-title" style="margin-bottom:0;">GitHub Activity</span>
+          <button class="gh-refresh-btn ms-auto" onclick="loadGitHub()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+        </div>
+        <div class="gh-profile" id="gh-profile">
+          <img class="gh-avatar" id="gh-avatar" src="" alt="">
+          <div>
+            <div class="gh-name" id="gh-username-display"></div>
+            <div class="gh-meta" id="gh-stats"></div>
+          </div>
+        </div>
+        <div class="gh-events" id="gh-events">
+          <div class="gh-empty">Set your GitHub username in config ↑</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="col-lg-6" id="col-calendar">
+      <div class="tile" id="tile-calendar" draggable="true" data-tile="calendar">
+        <span class="tile-handle"><i class="fa-solid fa-grip-dots-vertical"></i></span>
+        <div class="cal-header">
+          <span class="tile-title" style="margin-bottom:0;">Calendar</span>
+          <button class="cal-snap-btn ms-auto" onclick="saveCalendarJpeg()"><i class="fa-solid fa-camera"></i> Save JPEG</button>
+        </div>
         <div id="calendar"></div>
-    </section>
+      </div>
+    </div>
 
-</main>
+  </div>
+</div>
 
-<script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
-<script src="script.js"></script>
+<script>
+/* ─── CONFIG ─── */
+const TILES = { dev:'Development', media:'Media', prod:'Productivity', todo:'To-Do', email:'Email', spotify:'Spotify', github:'GitHub', calendar:'Calendar' };
 
+function loadConfig() {
+  const cfg = JSON.parse(localStorage.getItem('dashCfg') || '{}');
+  if (cfg.name) document.getElementById('cfg-name').value = cfg.name;
+  if (cfg.github) document.getElementById('cfg-github').value = cfg.github;
+  if (cfg.wallpaper) document.getElementById('cfg-wallpaper').value = cfg.wallpaper;
+  if (cfg.opacity) document.getElementById('cfg-opacity').value = cfg.opacity;
+  buildVisToggles(cfg.hidden || []);
+  applyConfigValues(cfg);
+}
+
+function buildVisToggles(hidden) {
+  const c = document.getElementById('vis-toggles');
+  c.innerHTML = '';
+  Object.entries(TILES).forEach(([id, name]) => {
+    const label = document.createElement('label');
+    label.className = 'vis-toggle';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !hidden.includes(id);
+    cb.dataset.tile = id;
+    label.appendChild(cb);
+    label.append(' ' + name);
+    c.appendChild(label);
+  });
+}
+
+function applyConfigValues(cfg) {
+  if (cfg.wallpaper) document.body.style.backgroundImage = `url("${cfg.wallpaper}")`;
+  if (cfg.opacity) document.documentElement.style.setProperty('--tile-opacity', cfg.opacity);
+  const hidden = cfg.hidden || [];
+  Object.keys(TILES).forEach(id => {
+    const col = document.getElementById('col-' + id);
+    if (col) col.style.display = hidden.includes(id) ? 'none' : '';
+  });
+}
+
+function applyConfig() {
+  const cfg = {
+    name: document.getElementById('cfg-name').value.trim(),
+    github: document.getElementById('cfg-github').value.trim(),
+    wallpaper: document.getElementById('cfg-wallpaper').value.trim(),
+    opacity: document.getElementById('cfg-opacity').value,
+    hidden: [...document.querySelectorAll('.vis-toggle input')].filter(c => !c.checked).map(c => c.dataset.tile)
+  };
+  localStorage.setItem('dashCfg', JSON.stringify(cfg));
+  applyConfigValues(cfg);
+  if (cfg.github) loadGitHub();
+  toggleConfig();
+}
+
+function toggleConfig() {
+  const panel = document.getElementById('config-panel');
+  const arrow = document.getElementById('cfg-arrow');
+  panel.classList.toggle('open');
+  arrow.style.transform = panel.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+
+/* ─── CLOCK ─── */
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').innerHTML = `${h}<span>:</span>${m}<span>:</span>${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ─── WEATHER ─── */
+async function loadWeather() {
+  const box = document.getElementById('weatherContent');
+  try {
+    const data = await fetch('https://wttr.in/?format=j1').then(r => r.json());
+    const c = data.current_condition[0];
+    box.innerHTML = `<span class="w-temp">${c.temp_C}°C</span><span class="w-sep">|</span><span>${c.weatherDesc[0].value}</span><span class="w-sep">|</span><span style="color:var(--muted)">feels ${c.FeelsLikeC}°C</span>`;
+  } catch { box.textContent = ''; }
+}
+loadWeather();
+setInterval(loadWeather, 1800000);
+
+/* ─── TODO ─── */
+let todos = JSON.parse(localStorage.getItem('dashTodos') || '[]');
+const saveTodos = () => localStorage.setItem('dashTodos', JSON.stringify(todos));
+
+function renderTodos() {
+  const list = document.getElementById('todo-list');
+  list.innerHTML = '';
+  todos.forEach((t, i) => {
+    const li = document.createElement('li');
+    if (t.done) li.className = 'done';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = t.done;
+    cb.onchange = () => { todos[i].done = cb.checked; saveTodos(); renderTodos(); };
+    const span = document.createElement('span');
+    span.textContent = t.text;
+    const del = document.createElement('span');
+    del.className = 'todo-del'; del.textContent = '✕';
+    del.onclick = () => { todos.splice(i, 1); saveTodos(); renderTodos(); };
+    li.append(cb, span, del);
+    list.appendChild(li);
+  });
+}
+
+function addTodo() {
+  const input = document.getElementById('todo-input');
+  if (!input.value.trim()) return;
+  todos.push({ text: input.value.trim(), done: false });
+  input.value = '';
+  saveTodos(); renderTodos();
+}
+document.getElementById('todo-input').addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
+renderTodos();
+
+/* ─── CALENDAR ─── */
+let calendar;
+const savedEvents = JSON.parse(localStorage.getItem('dashReminders') || '[]');
+
+document.addEventListener('DOMContentLoaded', () => {
+  calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+    initialView: 'dayGridMonth',
+    height: 'auto',
+    selectable: true,
+    events: savedEvents,
+    dateClick(info) {
+      const title = prompt('Reminder:');
+      if (!title) return;
+      const ev = { id: Date.now(), title, start: info.dateStr, allDay: true };
+      calendar.addEvent(ev);
+      savedEvents.push(ev);
+      localStorage.setItem('dashReminders', JSON.stringify(savedEvents));
+    },
+    eventClick(info) {
+      if (!confirm(`Delete "${info.event.title}"?`)) return;
+      info.event.remove();
+      const updated = savedEvents.filter(e => String(e.id) !== String(info.event.id));
+      savedEvents.length = 0; updated.forEach(e => savedEvents.push(e));
+      localStorage.setItem('dashReminders', JSON.stringify(updated));
+    }
+  });
+  calendar.render();
+  loadConfig();
+  loadTileOrder();
+});
+
+function saveCalendarJpeg() {
+  html2canvas(document.getElementById('tile-calendar'), { backgroundColor: '#3e4637', scale: 2, useCORS: true }).then(canvas => {
+    const a = document.createElement('a');
+    a.download = `calendar-${new Date().toISOString().slice(0,10)}.jpg`;
+    a.href = canvas.toDataURL('image/jpeg', 0.92);
+    a.click();
+  });
+}
+
+/* ─── GITHUB ─── */
+const GH_ICONS = { PushEvent:'fa-code-commit', CreateEvent:'fa-plus', PullRequestEvent:'fa-code-pull-request', IssuesEvent:'fa-circle-exclamation', ForkEvent:'fa-code-fork', WatchEvent:'fa-star', DeleteEvent:'fa-trash', ReleaseEvent:'fa-tag', IssueCommentEvent:'fa-comment' };
+
+function timeAgo(d) {
+  const s = (Date.now() - new Date(d)) / 1000;
+  if (s < 60) return Math.floor(s) + 's';
+  if (s < 3600) return Math.floor(s/60) + 'm';
+  if (s < 86400) return Math.floor(s/3600) + 'h';
+  return Math.floor(s/86400) + 'd';
+}
+
+async function loadGitHub() {
+  const cfg = JSON.parse(localStorage.getItem('dashCfg') || '{}');
+  const user = cfg.github || document.getElementById('cfg-github').value.trim();
+  if (!user) return;
+  const el = document.getElementById('gh-events');
+  el.innerHTML = '<div class="gh-empty">Loading...</div>';
+  try {
+    const [evData, prof] = await Promise.all([
+      fetch(`https://api.github.com/users/${user}/events?per_page=12`).then(r => r.json()),
+      fetch(`https://api.github.com/users/${user}`).then(r => r.json())
+    ]);
+    if (prof.login) {
+      document.getElementById('gh-avatar').src = prof.avatar_url;
+      document.getElementById('gh-username-display').textContent = prof.name || prof.login;
+      document.getElementById('gh-stats').textContent = `${prof.public_repos} repos · ${prof.followers} followers`;
+      document.getElementById('gh-profile').style.display = 'flex';
+    }
+    if (!Array.isArray(evData) || !evData.length) { el.innerHTML = '<div class="gh-empty">No recent activity.</div>'; return; }
+    el.innerHTML = '';
+    evData.forEach(ev => {
+      const icon = GH_ICONS[ev.type] || 'fa-bolt';
+      let desc = ev.type.replace('Event','');
+      if (ev.type === 'PushEvent' && ev.payload.commits?.length) desc = ev.payload.commits.at(-1).message.split('\n')[0].slice(0,60);
+      else if (ev.type === 'CreateEvent') desc = `Created ${ev.payload.ref_type} ${ev.payload.ref || ''}`.trim();
+      else if (ev.type === 'PullRequestEvent') desc = `PR ${ev.payload.action}: ${ev.payload.pull_request?.title?.slice(0,50)||''}`;
+      else if (ev.type === 'IssuesEvent') desc = `Issue ${ev.payload.action}: ${ev.payload.issue?.title?.slice(0,50)||''}`;
+      else if (ev.type === 'WatchEvent') desc = `Starred`;
+      const d = document.createElement('div');
+      d.className = 'gh-event';
+      d.innerHTML = `<i class="fa-solid ${icon}"></i><div class="gh-event-body"><div class="gh-event-desc">${desc}</div><div class="gh-event-repo"><a href="https://github.com/${ev.repo.name}" target="_blank">${ev.repo.name}</a></div></div><div class="gh-event-time">${timeAgo(ev.created_at)} ago</div>`;
+      el.appendChild(d);
+    });
+  } catch { el.innerHTML = '<div class="gh-empty" style="color:#e55;">Could not load. Check username.</div>'; }
+}
+
+/* ─── SPOTIFY ─── */
+function setSpotMode(mode, btn) {
+  document.querySelectorAll('.spot-mode').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function loadSpotify() {
+  let uri = document.getElementById('spot-uri-input').value.trim();
+  if (!uri) return;
+  let embed = uri;
+  const urlMatch = uri.match(/open\.spotify\.com\/(playlist|track|album|artist)\/([a-zA-Z0-9]+)/);
+  if (urlMatch) embed = `https://open.spotify.com/embed/${urlMatch[1]}/${urlMatch[2]}`;
+  else if (uri.startsWith('spotify:')) {
+    const p = uri.split(':');
+    if (p.length >= 3) embed = `https://open.spotify.com/embed/${p[1]}/${p[2]}`;
+  }
+  document.getElementById('spotify-frame').src = embed;
+}
+
+/* ─── EMAIL ─── */
+function composeEmail() {
+  const to = document.getElementById('email-to').value.trim();
+  const sub = encodeURIComponent(document.getElementById('email-sub').value.trim());
+  const body = encodeURIComponent(document.getElementById('email-body').value.trim());
+  window.open(`mailto:${to}?subject=${sub}&body=${body}`, '_blank');
+}
+
+/* ─── DRAG & DROP ─── */
+let dragSrc = null;
+
+function initDrag() {
+  document.querySelectorAll('.tile').forEach(tile => {
+    tile.addEventListener('dragstart', function(e) {
+      dragSrc = this; this.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    tile.addEventListener('dragend', function() {
+      this.classList.remove('dragging');
+      document.querySelectorAll('.tile').forEach(t => t.classList.remove('drag-over'));
+      saveTileOrder();
+    });
+    tile.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      if (this !== dragSrc) this.classList.add('drag-over');
+    });
+    tile.addEventListener('dragleave', function() { this.classList.remove('drag-over'); });
+    tile.addEventListener('drop', function(e) {
+      e.preventDefault(); this.classList.remove('drag-over');
+      if (!dragSrc || dragSrc === this) return;
+      // Swap the parent col divs
+      const srcCol = dragSrc.parentElement;
+      const tgtCol = this.parentElement;
+      const row = tgtCol.parentElement;
+      const cols = [...row.children];
+      const si = cols.indexOf(srcCol), ti = cols.indexOf(tgtCol);
+      if (si < ti) row.insertBefore(srcCol, tgtCol.nextSibling);
+      else row.insertBefore(srcCol, tgtCol);
+    });
+  });
+}
+
+function saveTileOrder() {
+  const order = [...document.querySelectorAll('.tile')].map(t => t.id);
+  localStorage.setItem('dashTileOrder', JSON.stringify(order));
+}
+
+function loadTileOrder() {
+  const order = JSON.parse(localStorage.getItem('dashTileOrder') || '[]');
+  if (!order.length) { initDrag(); return; }
+  const row = document.querySelector('#tile-grid .row');
+  order.forEach(id => {
+    const tile = document.getElementById(id);
+    if (tile) row.appendChild(tile.parentElement);
+  });
+  initDrag();
+}
+</script>
 </body>
 </html>
